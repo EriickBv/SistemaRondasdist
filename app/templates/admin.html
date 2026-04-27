@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Control de Rondas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+</head>
+<body>
+
+<div id="login-view" class="login-wrapper">
+    <div class="login-card">
+        <div class="login-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Control de Rondas</span>
+        </div>
+        <h2 class="login-title">Acceso al Sistema</h2>
+        <div class="field">
+            <label class="field-label">Usuario</label>
+            <input type="text" id="user" class="input" placeholder="admin" autocomplete="username">
+        </div>
+        <div class="field">
+            <label class="field-label">Contraseña</label>
+            <input type="password" id="pass" class="input" placeholder="••••••••"
+                   autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="login()">Iniciar Sesión</button>
+        <p id="error" class="error-msg"></p>
+    </div>
+</div>
+
+<div id="dashboard-view" class="app-layout" style="display:none">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Rondas</span>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-section="guardias" onclick="navigateTo('guardias')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Guardias</span>
+            </button>
+            <button class="nav-item" data-section="zonas" onclick="navigateTo('zonas')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Zonas</span>
+            </button>
+            <button class="nav-item" data-section="sedes" onclick="navigateTo('sedes')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="1"/><path d="M8 3v18M16 3v18M2 9h20M2 15h20"/></svg>
+                <span>Instalaciones</span>
+            </button>
+            <button class="nav-item" data-section="reportes" onclick="navigateTo('reportes')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Reportes</span>
+            </button>
+            <button class="nav-item" data-section="correos" onclick="navigateTo('correos')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <span>Notificaciones</span>
+            </button>
+        </nav>
+        <button class="sidebar-logout" onclick="logout()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Cerrar Sesión</span>
+        </button>
+    </aside>
+
+    <div class="main" id="main-content">
+        <header class="topbar">
+            <button class="menu-toggle" onclick="toggleSidebar()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <h1 class="page-title" id="page-title">Guardias</h1>
+        </header>
+
+        <div class="content-area">
+
+            <section id="section-guardias" class="section active">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Registrar Nuevo Guardia</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label class="field-label">Nombre Completo</label>
+                                <input type="text" id="g-nombre" class="input" placeholder="Juan Pérez González">
+                            </div>
+                            <div class="field">
+                                <label class="field-label">RUT</label>
+                                <input type="text" id="g-rut" class="input" placeholder="12.345.678-9"
+                                       oninput="formatearRut(this)" maxlength="12">
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Correo Electrónico</label>
+                                <input type="email" id="g-email" class="input" placeholder="correo@empresa.com">
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Contraseña</label>
+                                <input type="password" id="g-pass" class="input" placeholder="Contraseña de acceso">
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Instalación</label>
+                                <select id="g-sede" class="input select">
+                                    <option value="">Sin instalación asignada</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="crearGuardia()">Registrar Guardia</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Guardias Registrados</h3>
+                        <div class="card-header-actions">
+                            <select id="filtro-sede-guardias" class="input select select-sm" onchange="verGuardias()" style="width: auto; min-width: 160px;">
+                                <option value="">Todas las instalaciones</option>
+                            </select>
+                            <button class="btn btn-ghost btn-sm" onclick="verGuardias()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                Actualizar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body no-pad">
+                        <div id="tabla-guardias" class="table-container">
+                            <p class="empty-state">Cargando...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-zonas" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Registrar Nueva Zona</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label class="field-label">Nombre de la Zona</label>
+                                <input type="text" id="z-nombre" class="input" placeholder="Ej: 1. Bodega Central">
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Instalación</label>
+                                <select id="z-sede" class="input select">
+                                    <option value="">Sin instalación asignada</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Latitud</label>
+                                <input type="number" id="z-lat" class="input" placeholder="0.0" step="any" value="0.0">
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Longitud</label>
+                                <input type="number" id="z-long" class="input" placeholder="0.0" step="any" value="0.0">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" onclick="crearZona()">Agregar Zona</button>
+                            <button class="btn btn-secondary" onclick="obtenerCoordenadasActuales()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+                                Capturar GPS
+                            </button>
+                        </div>
+                        <p id="gps-status" class="hint"></p>
+                        <p class="hint">El código QR se genera automáticamente. Puedes prefijar el nombre con un número para ordenarlo visualmente (Ej: "1. Entrada").</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Zonas Registradas</h3>
+                        <div class="card-header-actions">
+                            <button class="btn btn-ghost btn-sm" onclick="verZonas()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                Actualizar
+                            </button>
+                            <select id="filtro-sede-ver-zonas" class="input select select-sm" onchange="verZonas()" style="width: auto; min-width: 160px;">
+                                <option value="">Todas las instalaciones</option>
+                            </select>
+                            <select id="filtro-sede-qr" class="input select select-sm" style="width: auto; min-width: 160px;">
+                                <option value="">Todas las instalaciones</option>
+                            </select>
+                            <button class="btn btn-secondary btn-sm" onclick="abrirImpresionQRs()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                Imprimir QRs
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body no-pad">
+                        <div id="tabla-zonas" class="table-container">
+                            <p class="empty-state">Cargando...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-sedes" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Registrar Nueva Instalación</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-narrow">
+                            <div class="field">
+                                <label class="field-label">Nombre de la Instalación</label>
+                                <input type="text" id="s-nombre" class="input" placeholder="Ej: Casa Matriz, Sucursal Norte">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="crearSede()">Registrar Instalación</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Instalaciones Registradas</h3>
+                        <button class="btn btn-ghost btn-sm" onclick="renderizarSeccionSedes()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            Actualizar
+                        </button>
+                    </div>
+                    <div class="card-body no-pad">
+                        <div id="tabla-sedes" class="table-container">
+                            <p class="empty-state">Cargando...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-reportes" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Rondas del Día</h3>
+                        <div class="card-header-actions">
+                            <select id="filtro-sede-hoy" class="input select select-sm" onchange="verRondasHoy()">
+                                <option value="">Todas las instalaciones</option>
+                            </select>
+                            <button class="btn btn-ghost btn-sm" onclick="verRondasHoy()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                Actualizar
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="abrirModalExport()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Exportar CSV
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body no-pad">
+                        <div id="tabla-reportes" class="table-container">
+                            <p class="empty-state">Selecciona una instalación o presiona "Actualizar" para cargar los datos.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-correos" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Destinatarios de Reportes Automáticos</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="hint" style="margin-bottom:20px;">
+                            El sistema envía automáticamente el reporte del día anterior a las 07:00 AM, con un archivo CSV por instalación como adjunto.
+                            Los destinatarios <strong>Globales</strong> reciben un único correo con todos los CSVs; los destinatarios asignados a una instalación específica reciben solo el de su sede.
+                        </p>
+                        <!-- ─── EDICIÓN 1: Formulario con selector de sede ─── -->
+                        <div class="inline-form-grid">
+                            <div class="field">
+                                <label class="field-label">Correo Electrónico</label>
+                                <input type="email" id="email-nuevo" class="input" placeholder="correo@empresa.com"
+                                       onkeydown="if(event.key==='Enter') agregarEmail()">
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Filtrar por Instalación</label>
+                                <select id="email-sede" class="input select">
+                                    <option value="">Global — recibe todas las instalaciones</option>
+                                </select>
+                            </div>
+                            <div class="inline-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button class="btn btn-primary" onclick="agregarEmail()">Agregar</button>
+                                <button class="btn btn-secondary" onclick="enviarReporteAhora()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                    Enviar ahora
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body no-pad">
+                        <div id="lista-emails" class="table-container">
+                            <p class="empty-state">Cargando destinatarios...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div></div></div><div id="modal-export" class="modal-overlay" style="display:none">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Exportar Reporte CSV</h3>
+            <button class="modal-close" onclick="document.getElementById('modal-export').style.display='none'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="field">
+                <label class="field-label">Filtrar por Instalación</label>
+                <select id="export-sede" class="input select">
+                    <option value="">Todas las instalaciones</option>
+                </select>
+            </div>
+            <div class="form-row-2">
+                <div class="field">
+                    <label class="field-label">Desde</label>
+                    <input type="date" id="export-desde" class="input">
+                </div>
+                <div class="field">
+                    <label class="field-label">Hasta</label>
+                    <input type="date" id="export-hasta" class="input">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="document.getElementById('modal-export').style.display='none'">Cancelar</button>
+            <button class="btn btn-secondary" onclick="descargarCSV('completo')">Historial Completo</button>
+            <button class="btn btn-primary" onclick="descargarCSV('rango')">Descargar Rango</button>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════ EDICIÓN 2: MODAL DE EMERGENCIAS (POLLING) ═══════════════ -->
+<div id="emergency-overlay" class="emergency-overlay">
+    <div class="emergency-modal">
+        <div class="emergency-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9"  x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <h2>🚨 Alerta de Pánico</h2>
+            <span id="emergency-count" class="count">0</span>
+        </div>
+        <div class="emergency-body">
+            <p class="emergency-intro">Se recibió una solicitud de emergencia. Contacta al guardia y atiende la alerta para silenciar la alarma.</p>
+            <div id="emergency-list" class="emergency-list"></div>
+        </div>
+        <div class="emergency-footer">
+            <span class="polling-hint">Monitoreando cada 5 segundos</span>
+            <button class="btn btn-ghost btn-sm" onclick="silenciarAlarmaTemporalmente()">Silenciar 30 s</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = "/api";
+let sedesCache = [];
+
+// ─── INICIO ──────────────────────────────────────────────────────
+if (localStorage.getItem('token_admin')) mostrarDashboard();
+
+// ─── AUTH ─────────────────────────────────────────────────────────
+async function login() {
+    const u   = document.getElementById('user').value;
+    const p   = document.getElementById('pass').value;
+    const err = document.getElementById('error');
+    try {
+        const res  = await fetch(`${API}/auth/login_admin`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json','ngrok-skip-browser-warning': '69420' },
+            body: JSON.stringify({ usuario: u, password: p })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            localStorage.setItem('token_admin', data.token);
+            err.style.display = 'none';
+            mostrarDashboard();
+        } else {
+            err.innerText     = data.message;
+            err.style.display = 'block';
+        }
+    } catch(e) {
+        err.innerText     = 'Error de conexión con el servidor.';
+        err.style.display = 'block';
+    }
+}
+
+function logout() {
+    if (!confirm('¿Cerrar sesión?')) return;
+    localStorage.removeItem('token_admin');
+    location.reload();
+}
+
+async function mostrarDashboard() {
+    document.getElementById('login-view').style.display     = 'none';
+    document.getElementById('dashboard-view').style.display = 'flex';
+    await cargarSedes();
+    navigateTo('guardias');
+    verGuardias();
+    cargarEmails();
+    populateSelect('email-sede', false);   // dropdown de sedes para el form de correos
+    iniciarPollingEmergencias();           // ← arranca el monitoreo del botón de pánico
+}
+
+async function authFetch(url, options = {}) {
+    const token = localStorage.getItem('token_admin');
+    if (!options.headers) options.headers = {};
+    options.headers['Authorization'] = token;
+    options.headers['ngrok-skip-browser-warning'] = '69420';
+    const res = await fetch(url, options);
+    if (res.status === 401 || res.status === 403) {
+        alert('Sesión expirada.');
+        localStorage.removeItem('token_admin');
+        location.reload();
+    }
+    return res;
+}
+
+// ─── NAVEGACIÓN ───────────────────────────────────────────────────
+const PAGE_TITLES = { guardias: 'Guardias', zonas: 'Zonas', sedes: 'Instalaciones', reportes: 'Reportes', correos: 'Notificaciones' };
+let intervalRondas = null;
+
+function navigateTo(section) {
+    document.querySelectorAll('.section').forEach(s  => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b  => b.classList.remove('active'));
+    document.getElementById(`section-${section}`).classList.add('active');
+    document.querySelector(`[data-section="${section}"]`).classList.add('active');
+    document.getElementById('page-title').innerText = PAGE_TITLES[section];
+    closeSidebar();
+
+    if (intervalRondas) {
+        clearInterval(intervalRondas);
+        intervalRondas = null;
+    }
+    if (section === 'reportes') {
+        verRondasHoy();
+        intervalRondas = setInterval(() => verRondasHoy(true), 10000);
+    }
+
+    if (section === 'sedes')    renderizarSeccionSedes();
+    if (section === 'zonas')    verZonas();
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebar-overlay').classList.toggle('visible');
+}
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('visible');
+}
+
+// ─── UTILIDADES ──────────────────────────────────────────────────
+function formatearRut(input) {
+    let v = input.value.replace(/^0+/, '');
+    if (v.length > 1) {
+        let clean = v.replace(/\./g, '').replace(/-/g, '');
+        let body  = clean.slice(0, -1);
+        let dv    = clean.slice(-1);
+        input.value = body.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + dv;
+    }
+}
+
+function populateSelect(selectId, incluyeTodos = false) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const curr = sel.value;
+    sel.innerHTML = incluyeTodos
+        ? '<option value="">Todas las instalaciones</option>'
+        : (selectId === 'email-sede'
+            ? '<option value="">Global — recibe todas las instalaciones</option>'
+            : '<option value="">Sin instalación asignada</option>');
+    sedesCache.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.nombre;
+        if (String(s.id) === String(curr)) opt.selected = true;
+        sel.appendChild(opt);
+    });
+}
+
+// ─── SEDES ────────────────────────────────────────────────────────
+async function cargarSedes() {
+    try {
+        const res  = await authFetch(`${API}/sedes/`);
+        const data = await res.json();
+        sedesCache = Array.isArray(data) ? data : [];
+        populateSelect('g-sede');
+        populateSelect('z-sede');
+        populateSelect('filtro-sede-hoy', true);
+        populateSelect('export-sede', true);
+        populateSelect('filtro-sede-qr', true);
+        populateSelect('filtro-sede-ver-zonas', true);
+        populateSelect('filtro-sede-guardias', true);
+        populateSelect('email-sede', false);   // ← refrescar también el selector de correos
+    } catch(e) { console.error('Error cargando sedes:', e); }
+}
+async function abrirImpresionQRs() {
+    const idSede = document.getElementById('filtro-sede-qr').value;
+    const qs     = idSede ? `?id_sede=${idSede}` : '';
+    try {
+        const res = await authFetch(`${API}/reportes/imprimir_qrs${qs}`);
+        if (res.ok) {
+            const html = await res.text();
+            const v = window.open('', '_blank');
+            v.document.write(html);
+            v.document.close();
+        } else {
+            showToast('Error al generar los QRs', 'error');
+        }
+    } catch (e) { showToast('Error de conexión.', 'error'); }
+}
+
+async function renderizarSeccionSedes() {
+    await cargarSedes();
+    const div = document.getElementById('tabla-sedes');
+    if (!sedesCache.length) {
+        div.innerHTML = '<p class="empty-state">No hay instalaciones registradas.</p>';
+        return;
+    }
+    let html = `<table><thead><tr>
+        <th>#</th><th>Nombre</th><th>Guardias</th><th>Zonas</th>
+        <th class="col-action">Acción</th>
+    </tr></thead><tbody>`;
+    sedesCache.forEach((s, i) => {
+        html += `<tr>
+            <td class="text-muted">${i + 1}</td>
+            <td><strong>${s.nombre}</strong></td>
+            <td>${s.num_guardias ?? 0}</td>
+            <td>${s.num_zonas ?? 0}</td>
+            <td class="col-action">
+                <button class="btn btn-danger btn-xs"
+                    onclick="eliminarSede(${s.id}, '${s.nombre.replace(/'/g, "\\'")}')">
+                    Eliminar
+                </button>
+            </td>
+        </tr>`;
+    });
+    div.innerHTML = html + '</tbody></table>';
+}
+
+async function crearSede() {
+    const nombre = document.getElementById('s-nombre').value.trim();
+    if (!nombre) { showToast('El nombre es obligatorio.', 'error'); return; }
+    try {
+        const res  = await authFetch(`${API}/sedes/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre })
+        });
+        const data = await res.json();
+        showToast(data.message, res.ok ? 'success' : 'error');
+        if (res.ok) { document.getElementById('s-nombre').value = ''; renderizarSeccionSedes(); }
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+async function eliminarSede(id, nombre) {
+    if (!confirm(`¿Eliminar la instalación "${nombre}"?\nGuardias y zonas asociados quedarán sin instalación asignada.`)) return;
+    try {
+        const res  = await authFetch(`${API}/sedes/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        showToast(data.message, res.ok ? 'success' : 'error');
+        if (res.ok) renderizarSeccionSedes();
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+// ─── GUARDIAS ─────────────────────────────────────────────────────
+async function crearGuardia() {
+    const nombre   = document.getElementById('g-nombre').value.trim();
+    const rut      = document.getElementById('g-rut').value.trim();
+    const email    = document.getElementById('g-email').value.trim();
+    const password = document.getElementById('g-pass').value;
+    const id_sede  = document.getElementById('g-sede').value || null;
+    if (!nombre || !rut || !password) {
+        showToast('Nombre, RUT y contraseña son obligatorios.', 'error');
+        return;
+    }
+    try {
+        const res  = await authFetch(`${API}/auth/crear_guardia`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre, rut, email, password, id_sede })
+        });
+        const data = await res.json();
+        showToast(data.message, res.ok ? 'success' : 'error');
+        if (res.ok) {
+            ['g-nombre','g-rut','g-email','g-pass'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('g-sede').value = '';
+            verGuardias();
+        }
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+async function verGuardias() {
+    const div    = document.getElementById('tabla-guardias');
+    const idSede = document.getElementById('filtro-sede-guardias')?.value || '';
+    div.innerHTML = '<p class="empty-state">Cargando...</p>';
+    try {
+        const url  = `${API}/reportes/?tipo=guardias${idSede ? '&id_sede=' + idSede : ''}`;
+        const res  = await authFetch(url);
+        const data = await res.json();
+        if (!data.length) {
+            div.innerHTML = '<p class="empty-state">No hay guardias registrados.</p>';
+            return;
+        }
+        let html = `<table><thead><tr>
+            <th>#</th><th>Nombre</th><th>RUT</th><th>Email</th><th>Instalación</th><th>Estado</th>
+            <th class="col-action">Acción</th>
+        </tr></thead><tbody>`;
+        data.forEach((g, i) => {
+            const sedeName = sedesCache.find(s => String(s.id) === String(g.id_sede))?.nombre
+                          || '<span class="text-muted">Sin instalación</span>';
+            html += `<tr>
+                <td class="text-muted">${i + 1}</td>
+                <td><strong>${g.Nombre}</strong></td>
+                <td class="font-mono">${g.RUT}</td>
+                <td>${g.Email || '—'}</td>
+                <td>${sedeName}</td>
+                <td><span class="badge ${g.Activo ? 'badge-green' : 'badge-red'}">${g.Activo ? 'Activo' : 'Inactivo'}</span></td>
+                <td class="col-action">
+                    <button class="btn ${g.Activo ? 'btn-danger' : 'btn-success'} btn-xs"
+                            onclick="toggleGuardia(${g.ID}, ${g.Activo})">
+                        ${g.Activo ? 'Desactivar' : 'Activar'}
+                    </button>
+                </td>
+            </tr>`;
+        });
+        div.innerHTML = html + '</tbody></table>';
+    } catch(e) {
+        div.innerHTML = '<p class="empty-state empty-error">Error al cargar datos.</p>';
+    }
+}
+
+async function toggleGuardia(id, activo) {
+    const accion = activo ? 'desactivar' : 'activar';
+    if (!confirm(`¿${accion.charAt(0).toUpperCase() + accion.slice(1)} este guardia?`)) return;
+    try {
+        const res  = await authFetch(`${API}/auth/guardias/${id}/toggle`, { method: 'PUT' });
+        const data = await res.json();
+        showToast(data.message, res.ok ? 'success' : 'error');
+        if (res.ok) verGuardias();
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+// ─── ZONAS ────────────────────────────────────────────────────────
+async function crearZona() {
+    const nombre = document.getElementById('z-nombre').value.trim();
+    const lat    = document.getElementById('z-lat').value;
+    const lng    = document.getElementById('z-long').value;
+    const sede   = document.getElementById('z-sede').value || null;
+    if (!nombre) { showToast('El nombre es obligatorio.', 'error'); return; }
+    try {
+        const res  = await authFetch(`${API}/zonas/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre_zona: nombre, latitud: parseFloat(lat), longitud: parseFloat(lng), id_sede: sede })
+        });
+        const data = await res.json();
+        showToast(data.message, res.ok ? 'success' : 'error');
+        if (res.ok) {
+            document.getElementById('z-nombre').value = '';
+            document.getElementById('z-lat').value    = '0.0';
+            document.getElementById('z-long').value   = '0.0';
+            document.getElementById('z-sede').value = '';
+            verZonas();
+        }
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+async function verZonas() {
+    const div    = document.getElementById('tabla-zonas');
+    const idSede = document.getElementById('filtro-sede-ver-zonas')?.value || '';
+    div.innerHTML = '<p class="empty-state">Cargando...</p>';
+    try {
+        const url = `${API}/reportes/?tipo=puntos${idSede ? '&id_sede=' + idSede : ''}`;
+        const res  = await authFetch(url);
+        const data = await res.json();
+        if (!data.length) { div.innerHTML = '<p class="empty-state">No hay zonas registradas.</p>'; return; }
+        const dragEnabled = !idSede;
+        const dragStyle   = dragEnabled
+            ? 'cursor: grab; color: var(--text-muted);'
+            : 'opacity: 0.25; cursor: not-allowed;';
+        let html = `<table><thead><tr>
+            <th style="width: 40px"></th> <th>Orden</th><th>Nombre</th><th>Instalación</th>
+            <th>Latitud</th><th>Longitud</th><th class="col-action">Acción</th>
+        </tr></thead><tbody id="zonas-tbody">`;
+        data.forEach((z) => {
+            const sedeName = sedesCache.find(s => String(s.id) === String(z.id_sede))?.nombre
+                          || '<span class="text-muted">Sin instalación</span>';
+            html += `<tr data-id="${z.ID}">
+                <td style="${dragStyle}">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                </td>
+                <td class="orden-celda"><strong>${z.Orden}</strong></td>
+                <td>${z.Nombre}</td>
+                <td>${sedeName}</td>
+                <td class="font-mono">${z.Latitud}</td>
+                <td class="font-mono">${z.Longitud}</td>
+                <td class="col-action">
+                    <button class="btn btn-danger btn-xs" onclick="eliminarZona(${z.ID})">Eliminar</button>
+                </td>
+            </tr>`;
+        });
+        div.innerHTML = html + '</tbody></table>';
+        if (dragEnabled) {
+            const tbody = document.getElementById('zonas-tbody');
+            new Sortable(tbody, {
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                chosenClass: 'sortable-chosen',
+                onEnd: async function () {
+                    const filas = tbody.querySelectorAll('tr');
+                    const nuevoOrdenIds = Array.from(filas).map(fila => parseInt(fila.getAttribute('data-id')));
+                    filas.forEach((fila, index) => {
+                        fila.querySelector('.orden-celda strong').innerText = index + 1;
+                    });
+                    try {
+                        const res = await authFetch(`${API}/zonas/reordenar`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ orden: nuevoOrdenIds })
+                        });
+                        if (res.ok) {
+                            showToast('Orden guardado correctamente', 'success');
+                        } else {
+                            showToast('Error al guardar el orden', 'error');
+                        }
+                    } catch(e) { showToast('Error de conexión', 'error'); }
+                }
+            });
+        }
+
+    } catch(e) {
+        div.innerHTML = '<p class="empty-state empty-error">Error al cargar datos.</p>';
+    }
+}
+async function eliminarZona(id) {
+    if (!confirm('¿Eliminar esta zona? Los registros históricos asociados se mantendrán.')) return;
+    try {
+        const res  = await authFetch(`${API}/zonas/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        showToast(data.message, res.ok ? 'success' : 'error');
+        if (res.ok) verZonas();
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+function obtenerCoordenadasActuales() {
+    const status    = document.getElementById('gps-status');
+    const inputLat  = document.getElementById('z-lat');
+    const inputLong = document.getElementById('z-long');
+    if (!navigator.geolocation) { status.innerText = 'Tu navegador no soporta GPS.'; return; }
+    status.innerText     = 'Localizando...';
+    status.style.color   = 'var(--color-text-muted)';
+    navigator.geolocation.getCurrentPosition(
+        pos => {
+            inputLat.value       = pos.coords.latitude.toFixed(7);
+            inputLong.value      = pos.coords.longitude.toFixed(7);
+            status.innerText     = `Ubicación capturada. Precisión: ±${pos.coords.accuracy.toFixed(0)}m`;
+            status.style.color   = 'var(--color-success)';
+        },
+        () => {
+            status.innerText   = 'Error: permiso de GPS denegado.';
+            status.style.color = 'var(--color-danger)';
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
+
+// ─── REPORTES ─────────────────────────────────────────────────────
+const ESTADO_CLASSES = {
+    'Correcto':    'badge-green',
+    'Inicio Ronda': 'badge-green',
+    'Tarde':       'badge-yellow',
+    'Omitido':     'badge-orange',
+    'Lejos':       'badge-orange',
+    'CRITICO':     'badge-red'
+};
+
+function getEstadoClass(estado) {
+    for (const [key, cls] of Object.entries(ESTADO_CLASSES)) {
+        if (estado.includes(key)) return cls;
+    }
+    return 'badge-neutral';
+}
+
+// ═══════════════ EDICIÓN 3: verRondasHoy con AGRUPACIÓN POR RONDA ═══════════════
+async function verRondasHoy(silencioso = false) {
+    const div    = document.getElementById('tabla-reportes');
+    const idSede = document.getElementById('filtro-sede-hoy').value;
+    if (!silencioso) div.innerHTML = '<p class="empty-state">Cargando línea de tiempo operativa...</p>';
+
+    try {
+        const url  = `${API}/reportes/?tipo=hoy${idSede ? '&id_sede=' + idSede : ''}`;
+        const res  = await authFetch(url);
+        const data = await res.json();
+        if (!data.length) { div.innerHTML = '<p class="empty-state">Sin registros para hoy.</p>'; return; }
+
+        const grupos = new Map();
+        let standaloneCounter = 0;
+
+        data.forEach(r => {
+            let key;
+            if (r.tipo_evento === 'ronda') {
+                key = r.id_ronda ? `ronda_${r.id_ronda}` : `_sin_ronda_${r.Guardia}_${r.Hora.slice(0,10)}`;
+            } else {
+                key = `standalone_${standaloneCounter++}`;
+            }
+
+            if (!grupos.has(key)) {
+                grupos.set(key, {
+                    tipo_grupo: r.tipo_evento === 'ronda' ? 'ronda' : 'standalone',
+                    id_ronda: r.id_ronda,
+                    guardia: r.Guardia,
+                    sede: r.Sede,
+                    registros: []
+                });
+            }
+            grupos.get(key).registros.push(r);
+        });
+
+        const gruposList = [];
+        grupos.forEach(g => {
+            const cron = [...g.registros].reverse();
+            g.inicio = cron[0].Hora;
+            
+            if (g.tipo_grupo === 'ronda') {
+                g.fin = cron[cron.length - 1].Hora;
+                g.totalRegistros = cron.length;
+                const cerradosConPendientes = cron.filter(r => (r.Observacion || '').includes('OMITIDO AL CIERRE'));
+                const omitidosPuntuales = cron.filter(r => (r.Observacion || '').includes('OMITIDO:') && !(r.Observacion || '').includes('OMITIDO AL CIERRE'));
+                g.incompleta = cerradosConPendientes.length > 0;
+                g.omitidos = omitidosPuntuales.length;
+                g.cerradaConPendientes = cerradosConPendientes.length;
+            }
+            gruposList.push(g);
+        });
+
+        gruposList.sort((a, b) => new Date(b.inicio) - new Date(a.inicio));
+
+        let html = `<table><thead><tr>
+            <th>Guardia / Evento</th><th>Instalación</th><th>Punto / Detalle</th><th>Hora</th>
+            <th>Distancia</th><th>Estado</th><th>Observación</th>
+        </tr></thead><tbody>`;
+
+        gruposList.forEach(g => {
+            if (g.tipo_grupo === 'standalone') {
+                const r = g.registros[0];
+                const hora = new Date(r.Hora).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                
+                if (r.tipo_evento === 'asistencia') {
+                    const isEntrada = r.Punto.includes('Entrada');
+                    html += `<tr class="ronda-standalone-row asis-row">
+                        <td><strong>${r.Guardia}</strong></td>
+                        <td><span class="text-muted">${r.Sede}</span></td>
+                        <td><span class="badge ${isEntrada ? 'badge-blue' : 'badge-purple'}">${r.Punto}</span></td>
+                        <td class="font-mono">${hora}</td>
+                        <td><span class="text-muted">—</span></td>
+                        <td><span class="badge badge-neutral">Asistencia</span></td>
+                        <td class="col-obs">${r.Observacion}</td>
+                    </tr>`;
+                } else if (r.tipo_evento === 'panico') {
+                    html += `<tr class="ronda-standalone-row panico-row">
+                        <td><strong style="color: var(--danger);">${r.Guardia}</strong></td>
+                        <td><span class="text-muted">${r.Sede}</span></td>
+                        <td><span class="badge badge-red">${r.Punto}</span></td>
+                        <td class="font-mono" style="color: var(--danger); font-weight: bold;">${hora}</td>
+                        <td><span class="text-muted">—</span></td>
+                        <td><span class="badge badge-red">CRÍTICO</span></td>
+                        <td class="col-obs"><strong class="text-danger">${r.Observacion}</strong></td>
+                    </tr>`;
+                }
+                return;
+            }
+
+            const claseLateral = g.incompleta ? 'ronda-incomplete' : (g.id_ronda ? 'ronda-completed' : 'ronda-active');
+            const horaInicio = new Date(g.inicio).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+            const horaFin = new Date(g.fin).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+            const dur = durationMin(g.inicio, g.fin);
+
+            html += `<tr class="ronda-group-header ${claseLateral}">
+                <td colspan="7">
+                    <span class="badge badge-ring-start">▶ Inicio de Ronda</span>
+                    <strong style="margin-left:10px;">${g.guardia}</strong>
+                    <span class="ronda-meta">
+                        <span>🏢 ${g.sede}</span>
+                        <span>🕐 ${horaInicio}</span>
+                        ${g.id_ronda ? `<span class="ronda-duration">Ronda #${g.id_ronda}</span>` : ''}
+                        <span class="ronda-duration">${g.totalRegistros} punto(s)</span>
+                        ${dur ? `<span class="ronda-duration">⏱ ${dur}</span>` : ''}
+                    </span>
+                </td>
+            </tr>`;
+
+            const cron = [...g.registros].reverse();
+            cron.forEach(r => {
+                const hora = new Date(r.Hora).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                let obsHtml = r.Observacion || '—';
+                if (obsHtml.includes('[ALERTA:')) {
+                    const [nota, alerta] = obsHtml.split('[ALERTA:');
+                    obsHtml = `${nota.trim() ? `<em class="text-muted">${nota.trim()}</em><br>` : ''}<span class="text-danger" style="font-size:12px;font-weight:600;">${alerta.replace(']', '').trim()}</span>`;
+                }
+                html += `<tr>
+                    <td><strong>${r.Guardia}</strong></td>
+                    <td><span class="text-muted">${r.Sede}</span></td>
+                    <td>${r.Punto}</td>
+                    <td class="font-mono">${hora}</td>
+                    <td><span class="badge badge-neutral font-mono">${r.Distancia}</span></td>
+                    <td><span class="badge ${getEstadoClass(r.Estado)}">${r.Estado}</span></td>
+                    <td class="col-obs">${obsHtml}</td>
+                </tr>`;
+            });
+
+            if (g.incompleta) {
+                html += `<tr class="ronda-end-row">
+                    <td colspan="7">
+                        <span class="badge badge-ring-incomplete">⚠ Ronda Incompleta</span>
+                        <span style="margin-left:10px;">${g.cerradaConPendientes} punto(s) omitido(s) al cierre · Cerrada a las ${horaFin}</span>
+                    </td>
+                </tr>`;
+            } else if (g.id_ronda) {
+                html += `<tr class="ronda-end-row">
+                    <td colspan="7">
+                        <span class="badge badge-ring-end">■ Fin de Ronda</span>
+                        <span style="margin-left:10px;">Ronda completada a las ${horaFin}${g.omitidos > 0 ? ` · ${g.omitidos} salto(s) reportado(s)` : ''}</span>
+                    </td>
+                </tr>`;
+            }
+        });
+
+        div.innerHTML = html + '</tbody></table>';
+    } catch(e) {
+        if (!silencioso) div.innerHTML = '<p class="empty-state empty-error">Error al cargar datos.</p>';
+    }
+}
+
+// Helper: duración entre dos timestamps ISO en formato legible
+function durationMin(isoA, isoB) {
+    const ms = Math.abs(new Date(isoB) - new Date(isoA));
+    const min = Math.round(ms / 60000);
+    if (min < 60) return `${min} min`;
+    const h = Math.floor(min / 60), m = min % 60;
+    return `${h}h ${m}m`;
+}
+
+function abrirModalExport() {
+    const hoy = new Date().toISOString().slice(0, 10);
+    const ini = new Date(); ini.setDate(1);
+    document.getElementById('export-desde').value = ini.toISOString().slice(0, 10);
+    document.getElementById('export-hasta').value = hoy;
+    populateSelect('export-sede', true);
+    document.getElementById('modal-export').style.display = 'flex';
+}
+
+async function descargarCSV(tipo) {
+    document.getElementById('modal-export').style.display = 'none';
+    const params  = new URLSearchParams();
+    const idSede  = document.getElementById('export-sede').value;
+    if (idSede) params.append('id_sede', idSede);
+    if (tipo === 'rango') {
+        const desde = document.getElementById('export-desde').value;
+        const hasta = document.getElementById('export-hasta').value;
+        if (!desde || !hasta) { showToast('Selecciona ambas fechas.', 'error'); return; }
+        if (desde > hasta)    { showToast('La fecha inicial debe ser anterior al fin.', 'error'); return; }
+        params.append('desde', desde);
+        params.append('hasta', hasta);
+    }
+    const qs  = params.toString();
+    const url = `${API}/reportes/exportar${qs ? '?' + qs : ''}`;
+    try {
+        const res = await authFetch(url);
+        if (res.ok) {
+            const blob  = await res.blob();
+            const a     = document.createElement('a');
+            a.href      = URL.createObjectURL(blob);
+            const cd    = res.headers.get('Content-Disposition') || '';
+            const match = cd.match(/filename="?([^"]+)"?/);
+            a.download  = match ? match[1] : `Reporte_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a); a.click(); a.remove();
+        } else {
+            showToast('Error al generar el reporte.', 'error');
+        }
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+// ═══════════════ EDICIÓN 4a: CORREOS con sede ═══════════════
+async function cargarEmails() {
+    const div = document.getElementById('lista-emails');
+    try {
+        const res  = await authFetch(`${API}/reportes/destinatarios`);
+        const data = await res.json();
+        if (!data.length) {
+            div.innerHTML = '<p class="empty-state">No hay destinatarios configurados.</p>';
+            return;
+        }
+        let html = `<table><thead><tr>
+            <th>#</th><th>Email</th><th>Instalación</th><th class="col-action">Acción</th>
+        </tr></thead><tbody>`;
+        data.forEach((d, i) => {
+            const sedeLabel = d.id_sede
+                ? `<span class="badge badge-neutral">${d.sede_nombre}</span>`
+                : `<span class="badge badge-green">Global</span>`;
+            html += `<tr>
+                <td class="text-muted">${i + 1}</td>
+                <td>${d.email}</td>
+                <td>${sedeLabel}</td>
+                <td class="col-action">
+                    <button class="btn btn-danger btn-xs" onclick="eliminarEmail(${d.id})">Eliminar</button>
+                </td>
+            </tr>`;
+        });
+        div.innerHTML = html + '</tbody></table>';
+    } catch(e) {
+        div.innerHTML = '<p class="empty-state empty-error">Error al cargar.</p>';
+    }
+}
+
+async function agregarEmail() {
+    const email   = document.getElementById('email-nuevo').value.trim();
+    const idSede  = document.getElementById('email-sede').value || null;
+    if (!email) return;
+    try {
+        const res  = await authFetch(`${API}/reportes/destinatarios`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, id_sede: idSede })
+        });
+        const data = await res.json();
+        showToast(data.message, res.ok ? 'success' : 'error');
+        if (res.ok) {
+            document.getElementById('email-nuevo').value = '';
+            document.getElementById('email-sede').value  = '';
+            cargarEmails();
+        }
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+async function eliminarEmail(id) {
+    if (!confirm('¿Eliminar este destinatario?')) return;
+    try {
+        const res = await authFetch(`${API}/reportes/destinatarios/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (res.ok) {
+            cargarEmails();
+        } else {
+            showToast(data.message, 'error');
+        }
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+}
+
+async function enviarReporteAhora() {
+    if (!confirm('¿Enviar los reportes del día anterior (separados por instalación) a todos los destinatarios ahora?')) return;
+    const btn = event.currentTarget;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin" style="width:16px;height:16px;margin-right:8px;animation:spin 1s linear infinite"><circle cx="12" cy="12" r="10"/><path d="M12 2v4"/></svg> Enviando...';
+    btn.disabled = true;
+    try {
+        const res  = await authFetch(`${API}/reportes/enviar_reporte`, { method: 'POST' });
+        const data = await res.json();
+        showToast(data.message, res.ok ? 'success' : 'error');
+    } catch(e) { showToast('Error de conexión.', 'error'); }
+    finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+}
+
+// ─── SISTEMA DE TOASTS (NOTIFICACIONES UI) ────────────────────────
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container') || createToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `
+        <div class="toast-icon">
+            ${type === 'success'
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'}
+        </div>
+        <div class="toast-message">${message}</div>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.id = 'toast-container';
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+    return container;
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/*  EDICIÓN 4b: CENTRAL DE EMERGENCIAS — Polling + Modal + Sirena      */
+/* ═══════════════════════════════════════════════════════════════════ */
+
+const EMERGENCY_POLL_MS   = 5000;
+const SILENCE_DURATION_MS = 30 * 1000;
+
+let emergencyPollInterval = null;
+let alertasConocidas      = new Set();   // ids de alertas ya vistas
+let audioCtx              = null;
+let oscNodes              = [];
+let silencioHasta         = 0;
+
+function iniciarPollingEmergencias() {
+    if (emergencyPollInterval) clearInterval(emergencyPollInterval);
+    consultarEmergencias();   // dispara una primera vez sin esperar
+    emergencyPollInterval = setInterval(consultarEmergencias, EMERGENCY_POLL_MS);
+}
+
+async function consultarEmergencias() {
+    try {
+        const res  = await authFetch(`${API}/panico/activas`);
+        if (!res || !res.ok) return;
+        const data = await res.json();
+
+        const overlay = document.getElementById('emergency-overlay');
+        const lista   = document.getElementById('emergency-list');
+        const count   = document.getElementById('emergency-count');
+
+        if (data.total === 0) {
+            overlay.classList.remove('visible');
+            detenerSirena();
+            alertasConocidas.clear();
+            return;
+        }
+
+        // Detectar si hay alertas nuevas (no estaban en el set previo)
+        const nuevas = data.alertas.filter(a => !alertasConocidas.has(a.id));
+        // PARCHE A-2 (a): reconstruir el Set solo con IDs vigentes en el
+        // backend. Antes solo se hacían .add() sin remover, y la cola se
+        // mantenía creciendo sin tope durante turnos largos.
+        const idsActuales = new Set(data.alertas.map(a => a.id));
+        alertasConocidas = idsActuales;
+
+        // Actualizar el contenido del modal
+        count.innerText = data.total;
+        lista.innerHTML = data.alertas.map(a => `
+            <div class="emergency-alert" data-id="${a.id}">
+                <div>
+                    <div class="guard">👤 ${a.guardia}</div>
+                    <div class="sede">RUT ${a.rut} · ${a.sede}</div>
+                    <span class="time">⏱ ${a.fecha_hora}</span>
+                </div>
+                <button class="btn-attend" onclick="atenderAlerta(${a.id}, this)">
+                    Atender
+                </button>
+                ${a.lat && a.long ? `
+                <div class="coords">
+                    📍 ${a.lat.toFixed(6)}, ${a.long.toFixed(6)} ·
+                    <a href="https://www.google.com/maps?q=${a.lat},${a.long}" target="_blank" rel="noopener">Abrir en mapa ↗</a>
+                </div>` : ''}
+            </div>`).join('');
+
+        overlay.classList.add('visible');
+
+        // Si hay alguna alerta nueva (y NO estamos silenciados) → tocar sirena
+        if (nuevas.length > 0 && Date.now() > silencioHasta) {
+            tocarSirena();
+        }
+    } catch(e) {
+        console.warn('[Pánico] error de polling:', e);
+    }
+}
+
+async function atenderAlerta(id, btn) {
+    btn.disabled = true; btn.innerText = '...';
+    try {
+        const res = await authFetch(`${API}/panico/${id}/atender`, { method: 'PUT' });
+        if (res && res.ok) {
+            showToast('Alerta atendida correctamente', 'success');
+            consultarEmergencias();   // refrescar inmediatamente
+        } else {
+            const data = res ? await res.json() : {};
+            showToast(data.message || 'Error al atender', 'error');
+            btn.disabled = false; btn.innerText = 'Atender';
+        }
+    } catch(e) {
+        showToast('Error de conexión', 'error');
+        btn.disabled = false; btn.innerText = 'Atender';
+    }
+}
+
+function silenciarAlarmaTemporalmente() {
+    silencioHasta = Date.now() + SILENCE_DURATION_MS;
+    detenerSirena();
+    showToast('Alarma silenciada por 30 segundos', 'success');
+}
+
+/* ─── Sirena con Web Audio API (no requiere archivo MP3 externo) ──── */
+function tocarSirena() {
+    detenerSirena();
+    if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        catch(e) { return; }
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+    osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 0.5);
+    osc.frequency.linearRampToValueAtTime(620, audioCtx.currentTime + 1.0);
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+
+    // Repetir el barrido 3 veces (~3 seg total)
+    osc.frequency.setValueAtTime(620, audioCtx.currentTime + 1.0);
+    osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 1.5);
+    osc.frequency.linearRampToValueAtTime(620, audioCtx.currentTime + 2.0);
+    osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 2.5);
+    osc.frequency.linearRampToValueAtTime(620, audioCtx.currentTime + 3.0);
+
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 3.05);
+    osc.stop(audioCtx.currentTime + 3.1);
+
+    const ref = { osc, gain };
+    oscNodes.push(ref);
+
+    // PARCHE A-2 (b): cuando el oscillator termina naturalmente, lo
+    // DESCONECTAMOS del audio graph y removemos del array. Antes los
+    // nodos quedaban referenciados por audioCtx.destination y por el
+    // array, acumulándose durante turnos de 8h con muchas alertas
+    // (cientos de MB en Chrome).
+    osc.onended = () => {
+        try { osc.disconnect(); gain.disconnect(); } catch(e) {}
+        const i = oscNodes.indexOf(ref);
+        if (i !== -1) oscNodes.splice(i, 1);
+    };
+}
+
+function detenerSirena() {
+    oscNodes.forEach(({ osc, gain }) => {
+        try {
+            gain.gain.cancelScheduledValues(audioCtx.currentTime);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.05);
+            // PARCHE A-2 (b): desconectar explícitamente del graph
+            osc.disconnect();
+            gain.disconnect();
+        } catch(e) {}
+    });
+    oscNodes = [];
+}
+</script>
+</body>
+</html>
